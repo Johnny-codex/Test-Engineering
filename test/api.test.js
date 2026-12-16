@@ -40,14 +40,15 @@ test('store validates payloads and rejects duplicate SKUs', () => {
 
 test('store adjusts stock and blocks negative quantities', () => {
   const store = seedStore()
-  const item = store.items.find((entry) => entry.quantity > 0)
-  const before = item.quantity
-  adjustItem(store, item.id, { delta: 4, note: 'Restock' })
-  assert.equal(item.quantity, before + 4)
+  const seed = store.items.find((entry) => entry.quantity > 0)
+  const current = () => store.items.find((entry) => entry.id === seed.id)
+  const before = current().quantity
+  adjustItem(store, seed.id, { delta: 4, note: 'Restock' })
+  assert.equal(current().quantity, before + 4)
   assert.equal(store.movements[0].type, 'stock-in')
-  assert.throws(() => adjustItem(store, item.id, { delta: -99999 }), /Cannot remove/)
-  adjustItem(store, item.id, { delta: -2 })
-  assert.equal(item.quantity, before + 2)
+  assert.throws(() => adjustItem(store, seed.id, { delta: -99999 }), /Cannot remove/)
+  adjustItem(store, seed.id, { delta: -2 })
+  assert.equal(current().quantity, before + 2)
   assert.equal(store.movements[0].type, 'stock-out')
 })
 
