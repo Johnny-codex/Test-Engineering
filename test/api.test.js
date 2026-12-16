@@ -6,11 +6,11 @@ import { adjustItem, createItem, deleteItem, seedStore, summarize, updateItem, w
 function makeServer() {
   const store = seedStore()
   const app = createApp({ store, persist: () => {} })
-  const host = '127.0.0.1'
+  const host = '0.0.0.0'
   return new Promise((resolve) => {
     const server = app.listen(0, host, () => {
       const { port } = server.address()
-      resolve({ server, store, base: `http://${host}:${port}` })
+      resolve({ server, store, base: `http://127.0.0.1:${port}` })
     })
   })
 }
